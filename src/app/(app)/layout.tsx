@@ -10,6 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <p className="mr-auto font-semibold md:mb-4 md:mr-0">LimitAnakKos</p>
         <Link href="/" className="rounded-full px-4 py-2 hover:bg-sunken">Overview</Link>
         <Link href="/transaksi" className="rounded-full px-4 py-2 hover:bg-sunken">Transaksi</Link>
+        <Link href="/pengaturan" className="rounded-full px-4 py-2 hover:bg-sunken">Pengaturan</Link>
         <form action={logout} className="md:mt-auto">
           <button className="cursor-pointer rounded-full px-4 py-2 text-muted hover:bg-sunken">Keluar</button>
         </form>
