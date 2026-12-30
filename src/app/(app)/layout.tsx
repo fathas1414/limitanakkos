@@ -6,7 +6,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   await requireUserId();
   return (
     <div className="min-h-dvh md:flex">
-      <nav className="flex items-center gap-2 border-b border-line bg-surface p-4 md:w-56 md:flex-col md:items-stretch md:border-b-0 md:border-r">
+      <nav className="flex items-center gap-2 border-b border-line bg-surface p-4 md:w-56 md:flex-col md:items-stretch md:border-b-0 md:border-r md:sticky md:top-0 md:h-dvh">
         <p className="mr-auto font-semibold md:mb-4 md:mr-0">LimitAnakKos</p>
         <Link href="/" className="rounded-full px-4 py-2 hover:bg-sunken">Overview</Link>
         <Link href="/transaksi" className="rounded-full px-4 py-2 hover:bg-sunken">Transaksi</Link>
