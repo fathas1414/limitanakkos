@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -29,4 +30,15 @@ export async function hapus(form: FormData) {
   await db.execute("DELETE FROM transactions WHERE id = ? AND user_id = ?",
     [Number(form.get("id")), userId]);
   revalidatePath("/transaksi");
+}
+
+export async function ubah(form: FormData) {
+  const userId = await requireUserId();
+  const d = schema.parse(Object.fromEntries(form));
+  await db.execute(
+    `UPDATE transactions t JOIN categories c ON c.id = ? AND c.user_id = t.user_id
+     SET t.wallet_id = ?, t.category_id = c.id, t.type = c.type, t.amount = ?, t.date = ?, t.note = ?
+     WHERE t.id = ? AND t.user_id = ?`,
+    [d.category, d.wallet, d.amount, d.date, d.note || null, Number(form.get("id")), userId]);
+  redirect("/transaksi");
 }
