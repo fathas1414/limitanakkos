@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { DonutKategori, GrafikHarian } from "./Grafik";
 
 export default async function BagianGrafik({ userId, awal, akhir }: { userId: number; awal: string; akhir: string }) {
-  const filter = "t.user_id = ? AND t.type = 'expense' AND t.date BETWEEN ? AND ?";
+  const filter = "t.user_id = ? AND t.type = 'expense' AND t.date BETWEEN ? AND ? AND wallet_id NOT IN (SELECT id FROM wallets WHERE is_savings = 1)";
   const [perHari] = await db.execute<RowDataPacket[]>(
     `SELECT t.date, SUM(t.amount) AS total, COUNT(*) AS jumlah
      FROM transactions t WHERE ${filter} GROUP BY t.date`, [userId, awal, akhir]);

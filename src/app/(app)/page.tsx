@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { RowDataPacket } from "mysql2";
+import BagianGrafik from "@/components/BagianGrafik";
 import PenggarisHari from "@/components/PenggarisHari";
 import { db } from "@/lib/db";
 import { periodeAktif } from "@/lib/periode";
 import { requireUserId } from "@/lib/session";
-import BagianGrafik from "@/components/BagianGrafik";
 
+const bukanTabungan = "wallet_id NOT IN (SELECT id FROM wallets WHERE is_savings = 1)";
 const rupiah = (n: number) => (n < 0 ? "−" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const tanggal = (s: string) =>
   new Date(s).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -28,13 +29,13 @@ export default async function Overview() {
        SUM(IF(type='income'  AND date BETWEEN ? AND ?, amount, 0)) AS masuk,
        SUM(IF(type='expense' AND date BETWEEN ? AND ?, amount, 0)) AS keluarLalu,
        SUM(IF(type='income'  AND date BETWEEN ? AND ?, amount, 0)) AS masukLalu
-     FROM transactions WHERE user_id = ?`,
+     FROM transactions WHERE user_id = ? AND ${bukanTabungan}`,
     [p.awal, p.akhir, p.awal, p.akhir, p.awalLalu, p.batasLalu, p.awalLalu, p.batasLalu, userId]);
 
   const [top] = await db.execute<RowDataPacket[]>(
     `SELECT c.name, SUM(t.amount) AS total FROM transactions t
      JOIN categories c ON c.id = t.category_id
-     WHERE t.user_id = ? AND t.type = 'expense' AND t.date BETWEEN ? AND ?
+     WHERE t.user_id = ? AND t.type = 'expense' AND t.date BETWEEN ? AND ? AND ${bukanTabungan}
      GROUP BY c.id, c.name ORDER BY total DESC LIMIT 1`,
     [userId, p.awal, p.akhir]);
 
@@ -88,6 +89,7 @@ export default async function Overview() {
           ))}
         </div>
       </div>
+
       <BagianGrafik userId={userId} awal={p.awal} akhir={p.akhir} />
     </div>
   );
